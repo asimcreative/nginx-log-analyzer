@@ -1,6 +1,10 @@
 // Aggregates parsed entries into report data. Everything is counted in a
 // single pass with bounded state per distinct key, so the input can be any size.
 
+import { classifyAgent } from './agents.js';
+
+const AGENT_CACHE_MAX = 20000;
+
 export function inc(map, key, by = 1) {
   map.set(key, (map.get(key) || 0) + by);
 }
@@ -35,6 +39,21 @@ export class Analyzer {
     this.urlBytes = new Map();
     this.ips = new Map();
     this.ipBytes = new Map();
+    this.agents = new Map();
+    this.agentKinds = new Map([['browser', 0], ['bot', 0], ['empty', 0]]);
+    this.bots = new Map();
+    this.browsers = new Map();
+    this.agentCache = new Map();
+  }
+
+  classify(ua) {
+    let c = this.agentCache.get(ua);
+    if (c === undefined) {
+      c = classifyAgent(ua);
+      if (this.agentCache.size >= AGENT_CACHE_MAX) this.agentCache.clear();
+      this.agentCache.set(ua, c);
+    }
+    return c;
   }
 
   urlKey(e) {
@@ -59,6 +78,12 @@ export class Analyzer {
     inc(this.urlBytes, url, e.bytes);
     inc(this.ips, e.ip);
     inc(this.ipBytes, e.ip, e.bytes);
+
+    inc(this.agents, e.ua);
+    const agent = this.classify(e.ua);
+    inc(this.agentKinds, agent.kind);
+    if (agent.kind === 'bot') inc(this.bots, agent.name);
+    else if (agent.kind === 'browser') inc(this.browsers, agent.name);
   }
 
   result() {
@@ -80,6 +105,12 @@ export class Analyzer {
       methods: topN(this.methods, n).map(([method, count]) => ({ method, count, percent: pct(count) })),
       topUrls: topN(this.urls, n).map(([url, count]) => ({ url, count, percent: pct(count), bytes: this.urlBytes.get(url) })),
       topIps: topN(this.ips, n).map(([ip, count]) => ({ ip, count, percent: pct(count), bytes: this.ipBytes.get(ip) })),
+      agents: {
+        kinds: [...this.agentKinds.entries()].map(([kind, count]) => ({ kind, count, percent: pct(count) })),
+        top: topN(this.agents, n).map(([agent, count]) => ({ agent, count, percent: pct(count), ...this.classify(agent) })),
+        bots: topN(this.bots, n).map(([name, count]) => ({ name, count, percent: pct(count) })),
+        browsers: topN(this.browsers, n).map(([name, count]) => ({ name, count, percent: pct(count) })),
+      },
       bandwidth: {
         total: this.bytes,
         averagePerRequest: this.requests === 0 ? 0 : Math.round(this.bytes / this.requests),
