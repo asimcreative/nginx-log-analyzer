@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-16
+
+### Fixed
+
+- README: removed the claim that a 5 GB log uses the same memory as a 5 KB
+  one. The file is streamed, but memory grows with the number of distinct
+  IPs, URLs and user agents. The README now gives two measured examples and
+  what to do with logs that have millions of distinct URLs.
+
+### Changed
+
+- Node.js 20 or newer is required (`engines`); Node 18 is end of life.
+- README: the static "tests" badge is replaced by a plain note on how to run
+  the tests.
+
 ## [1.0.0] - 2026-12-16
 
 ### Added

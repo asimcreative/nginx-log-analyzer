@@ -5,13 +5,14 @@ streaming CLI that turns nginx and Apache access logs (plain or `.gz`) into a
 readable report, JSON or Markdown.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Node 18+](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
+![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![nginx | Apache](https://img.shields.io/badge/nginx%20%7C%20Apache-combined%20%26%20custom-009639?logo=nginx&logoColor=white)
-![Tests: node --test](https://img.shields.io/badge/tests-node%20--test-brightgreen)
 
-- **Streams** every input line by line, so a 5 GB log uses the same memory
-  as a 5 KB one. Gzip is detected from the file's magic bytes, so
+- **Streams** every input line by line and never loads the file into
+  memory. Memory grows with the number of *distinct* IPs, URLs and user
+  agents, not with the file size (see
+  [How the numbers are computed](#how-the-numbers-are-computed)). Gzip is detected from the file's magic bytes, so
   `access.log.2.gz`, oddly named rotations and `zcat`-free stdin all work.
 - **Any format**: `combined`, `common`, nginx's `main`, combined plus
   `$request_time` / `$upstream_response_time`, or your own `log_format` /
@@ -29,7 +30,8 @@ readable report, JSON or Markdown.**
   JSON for scripts, and exit code `3` when a 5xx rate or heuristic
   threshold is crossed.
 
-Requires Node.js 18 or newer. No `npm install` of anything else.
+Requires Node.js 20 or newer. No `npm install` of anything else. Run the
+tests with `npm test`.
 
 ---
 
@@ -312,7 +314,12 @@ The report goes to stdout; errors and alert reasons go to stderr.
   one counter per distinct IP, URL, user agent and status, so memory grows
   with the number of *distinct* values, not with the file size. Logs with
   millions of distinct URLs (for example unique query strings with
-  `--keep-query`) will need more memory.
+  `--keep-query`) will need more memory. Two measurements on Node.js 22,
+  1,000,000 lines each (about 100 MB of log): 50 distinct URLs and 200 IPs
+  peaked at about 115 MB RSS; every line with its own URL and IP peaked at
+  about 700 to 800 MB. For logs like the second one, leave `--keep-query`
+  off (query strings are then dropped from URLs), split the run by time
+  with `--from` / `--to`, or pre-filter with `grep`.
 - **Percentiles** come from an exact 1 ms histogram up to 60 s, so p50/p95/p99
   are exact to the millisecond (nginx logs request time in ms anyway).
   Anything slower than 60 s is counted and reported as the max.
