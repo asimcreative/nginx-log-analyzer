@@ -55,3 +55,35 @@ test('tracks the first and last timestamp regardless of order', () => {
   assert.equal(new Date(s.first.wall).toISOString(), '2026-12-16T09:00:00.000Z');
   assert.equal(new Date(s.last.wall).toISOString(), '2026-12-16T12:00:00.000Z');
 });
+
+test('hour-of-day and timeline use the server wall clock', () => {
+  const a = new Analyzer();
+  a.add(entry({ time: '16/Dec/2026:10:05:00 +0500' }));
+  a.add(entry({ time: '16/Dec/2026:10:55:00 +0500' }));
+  a.add(entry({ time: '16/Dec/2026:23:59:59 -0800' }));
+  a.add(entry({ time: '17/Dec/2026:00:00:01 +0500' }));
+  const h = a.result().hours;
+  assert.equal(h.hourOfDay.length, 24);
+  assert.equal(h.hourOfDay[10].count, 2);
+  assert.equal(h.hourOfDay[23].count, 1);
+  assert.equal(h.hourOfDay[0].count, 1);
+  assert.deepEqual(h.timeline, [
+    { hour: '2026-12-16 10', count: 2 },
+    { hour: '2026-12-16 23', count: 1 },
+    { hour: '2026-12-17 00', count: 1 },
+  ]);
+});
+
+test('4xx and 5xx hotspots group codes per path', () => {
+  const a = new Analyzer();
+  for (let i = 0; i < 3; i++) a.add(entry({ url: '/missing', status: 404 }));
+  a.add(entry({ url: '/missing?x=1', status: 410 }));
+  a.add(entry({ url: '/admin', status: 403 }));
+  a.add(entry({ url: '/api/pay', status: 502 }));
+  a.add(entry({ url: '/api/pay', status: 504 }));
+  a.add(entry({ url: '/ok' }));
+  const e = a.result().errors;
+  assert.deepEqual(e['4xx'][0], { url: '/missing', count: 4, codes: { 404: 3, 410: 1 } });
+  assert.equal(e['4xx'][1].url, '/admin');
+  assert.deepEqual(e['5xx'], [{ url: '/api/pay', count: 2, codes: { 502: 1, 504: 1 } }]);
+});
