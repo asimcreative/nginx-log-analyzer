@@ -129,7 +129,7 @@ export class Heuristics {
   bucketResult(b, labelKey) {
     return {
       requests: b.total,
-      [labelKey]: topN(b.byLabel, this.top).map(([label, count]) => ({ label, count })),
+      [labelKey]: topN(b.byLabel, 100).map(([label, count]) => ({ label, count })),
       ips: topN(b.byIp, this.top).map(([ip, count]) => ({ ip, count, sample: b.samples.get(ip) })),
     };
   }
