@@ -67,14 +67,24 @@ export function splitRequest(req) {
  */
 export function makeParser(compiled) {
   const { regex } = compiled;
+  // Busy logs write many lines per second: remember the last timestamp.
+  let lastTimeText = null;
+  let lastTime = null;
   return function parse(line) {
     const m = regex.exec(line);
     if (!m) return null;
     const g = m.groups;
 
     let time = null;
-    if (g.time_local !== undefined) time = parseTimeLocal(g.time_local);
-    else if (g.time_iso8601 !== undefined) time = parseIso(g.time_iso8601);
+    const timeText = g.time_local !== undefined ? g.time_local : g.time_iso8601;
+    if (timeText !== undefined) {
+      if (timeText === lastTimeText) time = lastTime;
+      else {
+        time = g.time_local !== undefined ? parseTimeLocal(timeText) : parseIso(timeText);
+        lastTimeText = timeText;
+        lastTime = time;
+      }
+    }
 
     let method;
     let target;

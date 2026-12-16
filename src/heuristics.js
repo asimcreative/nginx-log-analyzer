@@ -72,6 +72,16 @@ function firstMatch(list, value) {
   return null;
 }
 
+// One combined regex per list as a cheap pre-check: almost every line is
+// clean, so the per-label loop only runs on the rare hit.
+function combined(list) {
+  return new RegExp(list.map(([, re]) => `(?:${re.source})`).join('|'), 'i');
+}
+const PROBE_ANY = combined(PROBE_PATTERNS);
+const SCANNER_ANY = combined(SCANNER_AGENTS);
+// Characters or words every injection pattern needs; skips decoding otherwise.
+const INJECTION_HINT = /[%'<>{}$\\]|\.\.|select|sleep|benchmark|information_schema|\bor\b|javascript|onerror|onload|eval|base64|passwd|environ/i;
+
 class Bucket {
   constructor() {
     this.total = 0;
@@ -100,6 +110,7 @@ export class Heuristics {
     this.probes = new Bucket();
     this.injections = new Bucket();
     this.scanners = new Bucket();
+    this.uaCache = new Map();
   }
 
   add(e) {
@@ -111,17 +122,24 @@ export class Heuristics {
     }
     if (e.status === 404) inc(this.notFound, e.ip);
 
-    const probe = firstMatch(PROBE_PATTERNS, e.path);
-    if (probe) this.probes.add(e.ip, probe, e.path);
+    if (PROBE_ANY.test(e.path)) {
+      const probe = firstMatch(PROBE_PATTERNS, e.path);
+      if (probe) this.probes.add(e.ip, probe, e.path);
+    }
 
-    if (e.target.length > 3) {
+    if (e.target.length > 3 && INJECTION_HINT.test(e.target)) {
       const decoded = safeDecode(e.target);
       const inj = firstMatch(INJECTION_PATTERNS, decoded);
       if (inj) this.injections.add(e.ip, inj, e.target);
     }
 
     if (e.ua && e.ua !== '-') {
-      const tool = firstMatch(SCANNER_AGENTS, e.ua);
+      let tool = this.uaCache.get(e.ua);
+      if (tool === undefined) {
+        tool = SCANNER_ANY.test(e.ua) ? firstMatch(SCANNER_AGENTS, e.ua) : null;
+        if (this.uaCache.size > 20000) this.uaCache.clear();
+        this.uaCache.set(e.ua, tool);
+      }
       if (tool) this.scanners.add(e.ip, tool, e.ua);
     }
   }

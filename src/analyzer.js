@@ -46,7 +46,7 @@ export class Analyzer {
     this.agentCache = new Map();
 
     this.hourOfDay = new Array(24).fill(0);
-    this.timeline = new Map(); // "YYYY-MM-DD HH" (server wall clock) -> count
+    this.timeline = new Map(); // hours since epoch (server wall clock) -> count
     this.errors = { '4xx': new Map(), '5xx': new Map() }; // path -> Map(code -> count)
 
     // Request time: exact millisecond histogram up to 60 s for percentiles,
@@ -166,9 +166,9 @@ export class Analyzer {
     }
 
     if (e.wall !== null) {
-      const d = new Date(e.wall);
-      this.hourOfDay[d.getUTCHours()]++;
-      inc(this.timeline, d.toISOString().slice(0, 13).replace('T', ' '));
+      const hourIndex = Math.floor(e.wall / 3600000);
+      this.hourOfDay[((hourIndex % 24) + 24) % 24]++;
+      inc(this.timeline, hourIndex);
     }
 
     const cls = statusClass(e.status);
@@ -223,7 +223,9 @@ export class Analyzer {
       hours: {
         // Hours use the server's own clock as written in the log.
         hourOfDay: this.hourOfDay.map((count, hour) => ({ hour: String(hour).padStart(2, '0'), count })),
-        timeline: [...this.timeline.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([hour, count]) => ({ hour, count })),
+        timeline: [...this.timeline.entries()]
+          .sort((a, b) => a[0] - b[0])
+          .map(([h, count]) => ({ hour: new Date(h * 3600000).toISOString().slice(0, 13).replace('T', ' '), count })),
       },
       timing: this.timing(),
       bandwidth: {
