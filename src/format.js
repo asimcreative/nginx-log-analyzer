@@ -70,6 +70,27 @@ export function apacheToNginx(fmt) {
   });
 }
 
+// Stricter captures for well-known numeric fields. They make --format auto
+// reliable (a quoted field is never mistaken for $request_time) and reject
+// corrupted lines instead of producing nonsense numbers.
+const NUM = '-|\\d+';
+const SECS = '-|\\d+(?:\\.\\d+)?';
+// "0.120, 0.300 : 0.050" when nginx retried or redirected internally
+const UPSTREAM = '(?:-|\\d+(?:\\.\\d+)?)(?:(?:, | : )(?:-|\\d+(?:\\.\\d+)?))*';
+const FIELD_PATTERNS = {
+  status: '\\d{3}|-',
+  body_bytes_sent: NUM,
+  bytes_sent: NUM,
+  request_length: NUM,
+  request_time: SECS,
+  request_time_ms: NUM,
+  request_time_us: NUM,
+  upstream_response_time: UPSTREAM,
+  upstream_connect_time: UPSTREAM,
+  upstream_header_time: UPSTREAM,
+};
+for (const k of Object.keys(FIELD_PATTERNS)) FIELD_PATTERNS[k] = `(?:${FIELD_PATTERNS[k]})`;
+
 function escapeRegex(s) {
   return s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
 }
@@ -134,7 +155,9 @@ export function compileFormat(input) {
     fields.push(group);
 
     let capture;
-    if (quoted) {
+    if (FIELD_PATTERNS[t.name] && !quoted) {
+      capture = FIELD_PATTERNS[t.name];
+    } else if (quoted) {
       // Inside quotes: anything but an unescaped quote. nginx writes " as \x22,
       // Apache as \", both are handled.
       capture = '(?:[^"\\\\]|\\\\.)*';
