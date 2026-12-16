@@ -95,3 +95,17 @@ test('markdown output with filters', () => {
   assert.match(r.stdout, /^# Access log report/);
   assert.match(r.stdout, /\| Requests analysed \| 11 \|/);
 });
+
+test('Apache LogFormat with %D microseconds', () => {
+  const fmt = '%h %l %u %t "%r" %>s %b "%{Referer}i" "%{User-Agent}i" %D';
+  const r = run(['-f', fmt, '-o', 'json', path.join(ROOT, 'test', 'fixtures', 'apache-timed.log')]);
+  assert.equal(r.status, 0, r.stderr);
+  const j = JSON.parse(r.stdout);
+  assert.equal(j.format.name, 'apache-custom');
+  assert.equal(j.lines.parsed, 5);
+  assert.equal(j.timing.max, 3.2);
+  assert.equal(j.timing.slowestRequests[0].url, '/admin/save.php');
+  assert.equal(j.statusCodes.find((s) => s.code === '304').count, 1);
+  assert.equal(j.suspicious.probes.requests, 1);
+  assert.equal(j.suspicious.scannerAgents.tools[0].label, 'Nmap');
+});

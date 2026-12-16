@@ -1,0 +1,5 @@
+192.0.2.10 - - [16/Dec/2026:08:00:01 +0000] "GET /index.php HTTP/1.1" 200 10240 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" 45000
+192.0.2.10 - - [16/Dec/2026:08:00:02 +0000] "GET /style.css HTTP/1.1" 304 - "https://www.example.com/index.php" "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/133.0" 900
+192.0.2.11 - alice [16/Dec/2026:08:05:00 +0000] "POST /admin/save.php HTTP/1.1" 500 512 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) Safari/605.1.15" 3200000
+192.0.2.12 - - [16/Dec/2026:09:10:00 +0000] "GET /.git/HEAD HTTP/1.1" 403 199 "-" "Mozilla/5.0 (compatible; Nmap Scripting Engine)" 700
+192.0.2.12 - - [16/Dec/2026:09:10:01 +0000] "GET /search?q=%22quoted%22 HTTP/1.1" 200 2048 "-" "say \"hi\" bot/1.0" 12000
