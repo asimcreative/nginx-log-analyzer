@@ -87,3 +87,30 @@ test('4xx and 5xx hotspots group codes per path', () => {
   assert.equal(e['4xx'][1].url, '/admin');
   assert.deepEqual(e['5xx'], [{ url: '/api/pay', count: 2, codes: { 502: 1, 504: 1 } }]);
 });
+
+test('request time percentiles, slowest requests and slowest URLs', () => {
+  const a = new Analyzer({ top: 3 });
+  // 100 requests at 1..100 ms on /fast, plus slow outliers
+  for (let i = 1; i <= 100; i++) a.add(entry({ url: '/fast', rt: (i / 1000).toFixed(3) }));
+  a.add(entry({ url: '/report?id=1', rt: '4.200' }));
+  a.add(entry({ url: '/report?id=2', rt: '2.800' }));
+  a.add(entry({ url: '/export', rt: '75.000', status: 504 }));
+  const t = a.result().timing;
+  assert.equal(t.timedRequests, 103);
+  assert.equal(t.p50, 0.052);
+  assert.equal(t.p90, 0.093);
+  assert.equal(t.p99, 4.2);
+  assert.equal(t.max, 75);
+  assert.equal(t.over1s, 3);
+  assert.deepEqual(t.slowestRequests.map((r) => [r.url, r.time]), [['/export', 75], ['/report', 4.2], ['/report', 2.8]]);
+  assert.equal(t.slowestRequests[0].status, 504);
+  assert.deepEqual(t.slowestUrls.map((u) => u.url), ['/export', '/report', '/fast']);
+  assert.equal(t.slowestUrls[1].count, 2);
+  assert.equal(t.slowestUrls[1].average.toFixed(1), '3.5');
+});
+
+test('timing is null when the format has no request time', () => {
+  const a = new Analyzer();
+  a.add({ ...entry({}), requestTime: null });
+  assert.equal(a.result().timing, null);
+});

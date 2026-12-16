@@ -48,6 +48,74 @@ export class Analyzer {
     this.hourOfDay = new Array(24).fill(0);
     this.timeline = new Map(); // "YYYY-MM-DD HH" (server wall clock) -> count
     this.errors = { '4xx': new Map(), '5xx': new Map() }; // path -> Map(code -> count)
+
+    // Request time: exact millisecond histogram up to 60 s for percentiles,
+    // a short list of the slowest requests and per-URL totals.
+    this.timed = 0;
+    this.timeSum = 0;
+    this.timeMax = 0;
+    this.timeBuckets = new Uint32Array(60001);
+    this.timeOverflow = 0;
+    this.slowest = [];
+    this.urlTime = new Map(); // url -> [count, sum, max]
+  }
+
+  addTime(e) {
+    const t = e.requestTime;
+    this.timed++;
+    this.timeSum += t;
+    if (t > this.timeMax) this.timeMax = t;
+    const ms = Math.round(t * 1000);
+    if (ms <= 60000) this.timeBuckets[ms < 0 ? 0 : ms]++;
+    else this.timeOverflow++;
+
+    const url = this.urlKey(e);
+    const u = this.urlTime.get(url);
+    if (u === undefined) this.urlTime.set(url, [1, t, t]);
+    else {
+      u[0]++;
+      u[1] += t;
+      if (t > u[2]) u[2] = t;
+    }
+
+    const n = this.top;
+    if (this.slowest.length < n || t > this.slowest[this.slowest.length - 1].time) {
+      this.slowest.push({ time: t, method: e.method, url, status: e.status, ip: e.ip, ts: e.ts, wall: e.wall, tz: e.tz });
+      this.slowest.sort((a, b) => b.time - a.time);
+      if (this.slowest.length > n) this.slowest.pop();
+    }
+  }
+
+  percentile(p) {
+    if (this.timed === 0) return null;
+    const rank = Math.max(1, Math.ceil((p / 100) * this.timed));
+    let seen = 0;
+    for (let ms = 0; ms < this.timeBuckets.length; ms++) {
+      seen += this.timeBuckets[ms];
+      if (seen >= rank) return ms / 1000;
+    }
+    return this.timeMax; // the rank falls in the >60 s overflow
+  }
+
+  timing() {
+    if (this.timed === 0) return null;
+    const avgs = new Map();
+    for (const [url, [count, sum]] of this.urlTime) avgs.set(url, sum / count);
+    return {
+      timedRequests: this.timed,
+      average: this.timeSum / this.timed,
+      p50: this.percentile(50),
+      p90: this.percentile(90),
+      p95: this.percentile(95),
+      p99: this.percentile(99),
+      max: this.timeMax,
+      over1s: this.timed - this.timeBuckets.subarray(0, 1001).reduce((a, b) => a + b, 0),
+      slowestRequests: this.slowest,
+      slowestUrls: topN(avgs, this.top).map(([url, average]) => {
+        const [count, , max] = this.urlTime.get(url);
+        return { url, average, max, count };
+      }),
+    };
   }
 
   addError(cls, path, status) {
@@ -107,6 +175,7 @@ export class Analyzer {
     inc(this.statuses, e.status === null ? '-' : String(e.status));
     inc(this.classes, cls);
     if (cls === '4xx' || cls === '5xx') this.addError(cls, e.path, e.status);
+    if (e.requestTime !== null && e.requestTime !== undefined) this.addTime(e);
     inc(this.methods, e.method);
 
     const url = this.urlKey(e);
@@ -156,6 +225,7 @@ export class Analyzer {
         hourOfDay: this.hourOfDay.map((count, hour) => ({ hour: String(hour).padStart(2, '0'), count })),
         timeline: [...this.timeline.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([hour, count]) => ({ hour, count })),
       },
+      timing: this.timing(),
       bandwidth: {
         total: this.bytes,
         averagePerRequest: this.requests === 0 ? 0 : Math.round(this.bytes / this.requests),
