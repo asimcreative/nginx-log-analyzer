@@ -1,0 +1,18 @@
+# Real access logs contain visitor IPs and URLs: keep them out of the repo.
+# Only the small synthetic fixtures under test/fixtures/ are committed.
+*.log
+*.log.*
+*.gz
+!test/fixtures/*.log
+
+# Reports
+report.*
+*.report.md
+
+# Tooling
+node_modules/
+coverage/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
