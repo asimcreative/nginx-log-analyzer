@@ -67,7 +67,7 @@ test('an explicit format that does not fit leaves lines unparsed', async () => {
   assert.equal(r.unparsedSamples.length, 5);
 });
 
-test('a large generated log streams with flat state', async () => {
+test('a large synthetic log streams with flat state', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nla-big-'));
   const file = path.join(dir, 'big.log.gz');
   const lines = [];
