@@ -1,40 +1,26 @@
 # Changelog
 
-All notable changes to this project are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/).
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [1.0.1] - 2026-12-16
 
 ### Fixed
 
-- README: removed the claim that a 5 GB log uses the same memory as a 5 KB
-  one. The file is streamed, but memory grows with the number of distinct
-  IPs, URLs and user agents. The README now gives two measured examples and
-  what to do with logs that have millions of distinct URLs.
+- README: removed the claim that a 5 GB log uses the same memory as a 5 KB one. The file is streamed, but memory grows with the number of distinct IPs, URLs and user agents. The README now gives two measured examples and what to do with logs that have millions of distinct URLs.
 
 ### Changed
 
 - Node.js 20 or newer is required (`engines`); Node 18 is end of life.
-- README: the static "tests" badge is replaced by a plain note on how to run
-  the tests.
+- README: the static "tests" badge is replaced by a plain note on how to run the tests.
 
 ## [1.0.0] - 2026-12-16
 
 ### Added
 
-- Streaming reader for plain files, gzip (detected by magic bytes, including
-  multi-member files) and stdin, with constant memory per line.
-- Log format compiler for nginx `log_format` and Apache `LogFormat` strings,
-  presets `combined`, `common`, `main`, `combined-timed`,
-  `combined-upstream`, and `--format auto` detection.
-- Report sections: summary, status classes and codes, top URLs, top IPs,
-  user agents with crawler/script classification, 4xx and 5xx hotspots,
-  ASCII requests-per-hour histogram (hour of day or timeline), bandwidth,
-  request time percentiles with slowest requests and URLs.
-- Suspicious traffic heuristics: login brute force, 404 scanners, secret and
-  backup probes, injection-like URLs and scanner user agents.
-- Filters: `--from`, `--to`, `--status`, `--path`, `--path-regex`,
-  `--method`, `--ip`, `--exclude-bots`.
+- Streaming reader for plain files, gzip (detected by magic bytes, including multi-member files) and stdin, with constant memory per line.
+- Log format compiler for nginx `log_format` and Apache `LogFormat` strings, presets `combined`, `common`, `main`, `combined-timed`, `combined-upstream`, and `--format auto` detection.
+- Report sections: summary, status classes and codes, top URLs, top IPs, user agents with crawler/script classification, 4xx and 5xx hotspots, ASCII requests-per-hour histogram (hour of day or timeline), bandwidth, request time percentiles with slowest requests and URLs.
+- Suspicious traffic heuristics: login brute force, 404 scanners, secret and backup probes, injection-like URLs and scanner user agents.
+- Filters: `--from`, `--to`, `--status`, `--path`, `--path-regex`, `--method`, `--ip`, `--exclude-bots`.
 - Output as text tables, Markdown or JSON, with `--sections` and `--top`.
 - Alerting exit code `3` with `--fail-5xx-rate` and `--fail-on-suspicious`.
