@@ -8,6 +8,7 @@ readable report, JSON or Markdown.**
 ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
 ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![nginx | Apache](https://img.shields.io/badge/nginx%20%7C%20Apache-combined%20%26%20custom-009639?logo=nginx&logoColor=white)
+[![CI](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml)
 
 - **Streams** every input line by line and never loads the file into
   memory. Memory grows with the number of *distinct* IPs, URLs and user
@@ -30,8 +31,7 @@ readable report, JSON or Markdown.**
   JSON for scripts, and exit code `3` when a 5xx rate or heuristic
   threshold is crossed.
 
-Requires Node.js 20 or newer. No `npm install` of anything else. Run the
-tests with `npm test`.
+Requires Node.js 20 or newer. No `npm install` of anything else.
 
 ---
 
