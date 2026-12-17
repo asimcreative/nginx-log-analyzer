@@ -1,12 +1,16 @@
-# nginx-log-analyzer
+# nginx Log Analyzer: command-line access log report for nginx and Apache
 
-**Answer "what is hitting my server?" in seconds: a zero-dependency, streaming CLI that turns nginx and Apache access logs (plain or `.gz`) into a readable report, JSON or Markdown.**
+nginx Log Analyzer is a free, open-source command-line tool for developers and server admins that turns nginx and Apache access logs (plain or `.gz`) into a readable report of top URLs, status codes, IPs, bots, slow requests and suspicious traffic, as text, Markdown or JSON. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white)
-![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-![nginx | Apache](https://img.shields.io/badge/nginx%20%7C%20Apache-combined%20%26%20custom-009639?logo=nginx&logoColor=white)
-[![CI](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml)
+```bash
+git clone https://github.com/asimcreative/nginx-log-analyzer.git && cd nginx-log-analyzer && npm install -g .
+```
+
+[![CI](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![nginx | Apache](https://img.shields.io/badge/nginx%20%7C%20Apache-combined%20%26%20custom-009639?logo=nginx&logoColor=white)
+
+## Features
+
+Answer "what is hitting my server?" in seconds with a zero-dependency, streaming CLI.
 
 - **Streams** every input line by line and never loads the file into memory. Memory grows with the number of *distinct* IPs, URLs and user agents, not with the file size (see [How the numbers are computed](#how-the-numbers-are-computed)). Gzip is detected from the file's magic bytes, so `access.log.2.gz`, oddly named rotations and `zcat`-free stdin all work.
 - **Any format**: `combined`, `common`, nginx's `main`, combined plus `$request_time` / `$upstream_response_time`, or your own `log_format` / Apache `LogFormat` string. `--format auto` (the default) picks the preset.
@@ -21,6 +25,7 @@ Requires Node.js 20 or newer. No `npm install` of anything else.
 
 ## Contents
 
+- [Features](#features)
 - [Install](#install)
 - [Quick start](#quick-start)
 - [Sample output](#sample-output)
@@ -31,6 +36,7 @@ Requires Node.js 20 or newer. No `npm install` of anything else.
 - [How the numbers are computed](#how-the-numbers-are-computed)
 - [Security notes](#security-notes)
 - [Troubleshooting](#troubleshooting)
+- [FAQ](#faq)
 - [Development](#development)
 - [License](#license)
 
@@ -73,7 +79,7 @@ Reading `/var/log/nginx` usually needs root or the `adm` group (`sudo usermod -a
 Real output on the synthetic log in `test/fixtures/access.log` (`nginx-log-analyzer -n 5 test/fixtures/access.log`, shortened):
 
 ```text
-nginx-log-analyzer 1.0.0
+nginx-log-analyzer 1.0.1
 
 == Summary ==
 
@@ -321,6 +327,32 @@ They will flag your own security scans, a developer retrying a login, or a blog 
 **Corrupt gzip error**: a rotation was still being compressed, or the file is truncated. `gzip -t file.gz` confirms it.
 
 **Slow on huge files**: run with `--sections` limited to what you need, or pre-filter with `grep` (`grep ' 50[0-9] ' access.log | nginx-log-analyzer -`). Throughput depends mostly on CPU; the tool never loads the file into memory.
+
+## FAQ
+
+### Is nginx Log Analyzer free?
+
+Yes. It is open source under the MIT licence, has zero npm dependencies and only needs Node.js 20 or newer.
+
+### Does it work with Apache access logs?
+
+Yes. It reads the `combined` and `common` formats used by both nginx and Apache, nginx's `main` format with request times, and any custom nginx `log_format` or Apache `LogFormat` string passed with `-f`.
+
+### Can it read rotated and gzipped logs?
+
+Yes. Pass several files at once (`access.log*`) or pipe them on stdin; gzip is detected from the file's magic bytes, so `access.log.2.gz` works without `zcat`.
+
+### Can it detect bots, brute force and vulnerability scans?
+
+It labels crawlers and scripts by user agent and flags login brute force, secret and backup probes, injection-like URLs, scanner user agents and IPs collecting many 404s. These are simple heuristics from the access log only, so expect false positives and verify before blocking anyone.
+
+### Can I run it from cron and get alerted?
+
+Yes. It prints plain text for email, Markdown for tickets and JSON for scripts, and exits with code `3` when `--fail-5xx-rate` or `--fail-on-suspicious` is triggered, so a cron job can mail you only when something is wrong. See [Recipes](#recipes) and [Exit codes](#exit-codes).
+
+### Does it send my logs anywhere?
+
+No. It only reads files, never resolves IPs and makes no network connections.
 
 ## Development
 
