@@ -59,6 +59,12 @@ test('microsecond request time from Apache %D', () => {
   assert.equal(e.requestTime, 2.5);
 });
 
+test('millisecond request time from Apache %{ms}T, and "-" means unknown, not 0', () => {
+  const parse = makeParser(compileFormat('%h %l %u %t "%r" %>s %b "%{Referer}i" "%{User-Agent}i" %{ms}T'));
+  assert.equal(parse(LINE + ' 1250').requestTime, 1.25);
+  assert.equal(parse(LINE + ' -').requestTime, null);
+});
+
 test('detectFormat prefers the most specific matching preset', () => {
   assert.equal(detectFormat([LINE, LINE]).name, 'combined');
   assert.equal(detectFormat([LINE + ' 0.010', LINE + ' 0.020']).name, 'combined-timed');
