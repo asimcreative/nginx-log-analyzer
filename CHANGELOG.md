@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- Apache `%{ms}T`: a request time of `-` is now treated as unknown instead of 0 seconds, so it no longer lowers response-time stats and the upstream time fallback works, as it already did for `%D` and `%T`.
+
 ## [1.0.1] - 2026-12-16
 
 ### Fixed

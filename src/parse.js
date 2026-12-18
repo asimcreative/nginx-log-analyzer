@@ -101,8 +101,10 @@ export function makeParser(compiled) {
 
     let requestTime = null;
     if (g.request_time !== undefined) requestTime = toSeconds(g.request_time);
-    else if (g.request_time_ms !== undefined) requestTime = toInt(g.request_time_ms) / 1000;
-    else if (g.request_time_us !== undefined) {
+    else if (g.request_time_ms !== undefined) {
+      const ms = toInt(g.request_time_ms);
+      requestTime = ms === null ? null : ms / 1000;
+    } else if (g.request_time_us !== undefined) {
       const us = toInt(g.request_time_us);
       requestTime = us === null ? null : us / 1e6;
     }
