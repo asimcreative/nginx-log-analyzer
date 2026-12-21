@@ -79,7 +79,7 @@ Reading `/var/log/nginx` usually needs root or the `adm` group (`sudo usermod -a
 Real output on the synthetic log in `test/fixtures/access.log` (`nginx-log-analyzer -n 5 test/fixtures/access.log`, shortened):
 
 ```text
-nginx-log-analyzer 1.0.1
+nginx-log-analyzer 1.0.2
 
 == Summary ==
 
