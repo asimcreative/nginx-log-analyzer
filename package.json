@@ -1,6 +1,6 @@
 {
   "name": "nginx-log-analyzer",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Zero-dependency streaming CLI for nginx and Apache access logs (plain or .gz): top URLs, status codes, IPs, bots, 4xx/5xx hotspots, hourly histogram, bandwidth, slow requests and brute-force/probe heuristics as table, JSON or Markdown.",
   "type": "module",
   "bin": {
