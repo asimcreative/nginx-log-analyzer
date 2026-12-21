@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Custom nginx formats that log `$uri` and the query string separately: `$query_string` was glued to the path (`/searchq=shoes`, or `/about-` without a query) and `$args` was ignored. Both now give `/search?q=shoes` and `/about`.
 - Apache `%{ms}T`: a request time of `-` is now treated as unknown instead of 0 seconds, so it no longer lowers response-time stats and the upstream time fallback works, as it already did for `%D` and `%T`.
 
 ## [1.0.1] - 2026-12-16
