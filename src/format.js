@@ -164,6 +164,9 @@ export function compileFormat(input) {
     } else if (next && next.type === 'lit') {
       const stop = next.value[0];
       capture = stop === ' ' ? '\\S*' : `[^${escapeRegex(stop)}]*`;
+    } else if (next && t.name === 'uri' && next.name === 'query_string') {
+      // Apache's %U%q: %q brings its own "?", which marks the boundary.
+      capture = '[^\\s?]*';
     } else if (next) {
       // Two variables back to back: cannot know the boundary, be lazy.
       capture = '.*?';
