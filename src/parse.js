@@ -62,6 +62,15 @@ export function splitRequest(req) {
 }
 
 /**
+ * Joins $uri with nginx's $args / $query_string ("a=1", or "-" when there is
+ * none) or Apache's %q ("?a=1", or empty).
+ */
+function withQuery(uri, query) {
+  if (!query || query === '-') return uri;
+  return uri + (query.startsWith('?') ? query : `?${query}`);
+}
+
+/**
  * Builds a line parser for a compiled format. The returned function gives
  * an entry object or null when the line does not match.
  */
@@ -93,7 +102,7 @@ export function makeParser(compiled) {
       ({ method, target, protocol } = splitRequest(g.request));
     } else {
       method = g.request_method || '-';
-      target = g.request_uri || (g.uri !== undefined ? g.uri + (g.query_string ? g.query_string : '') : '-');
+      target = g.request_uri || (g.uri !== undefined ? withQuery(g.uri, g.query_string ?? g.args) : '-');
       protocol = g.server_protocol || '';
     }
     const q = target.indexOf('?');

@@ -80,3 +80,19 @@ test('parseUserDate understands dates, local times and zones', () => {
   assert.equal(parseUserDate('2026-12-16T10:30:00Z').absolute, true);
   assert.equal(parseUserDate('yesterday'), null);
 });
+
+test('a custom format with $uri and $args keeps the query string', () => {
+  for (const name of ['$args', '$query_string']) {
+    const parse = makeParser(compileFormat(`$remote_addr [$time_local] $request_method $uri ${name} $status`));
+    const withQuery = parse('203.0.113.7 [16/Dec/2026:10:15:32 +0500] GET /search q=shoes 200');
+    assert.equal(withQuery.target, '/search?q=shoes', name);
+    assert.equal(withQuery.path, '/search', name);
+    // nginx writes "-" when the request has no query string.
+    const without = parse('203.0.113.7 [16/Dec/2026:10:15:32 +0500] GET /about - 200');
+    assert.equal(without.target, '/about', name);
+  }
+  // Apache's %q already starts with "?" and is empty when there is no query.
+  const apache = makeParser(compileFormat('%h %t %m %U%q %>s'));
+  assert.equal(apache('203.0.113.7 [16/Dec/2026:10:15:32 +0500] GET /search?q=shoes 200').target, '/search?q=shoes');
+  assert.equal(apache('203.0.113.7 [16/Dec/2026:10:15:32 +0500] GET /about 200').target, '/about');
+});
