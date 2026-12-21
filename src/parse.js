@@ -167,6 +167,14 @@ export function detectFormat(sampleLines) {
   return best;
 }
 
+/** True when the calendar date and time exist (Date.UTC rolls 31 February over to March). */
+function isRealTime(y, mon, d, h = 0, min = 0, sec = 0) {
+  const date = new Date(Date.UTC(y, mon - 1, d));
+  if (date.getUTCMonth() !== mon - 1 || date.getUTCDate() !== d) return false;
+  if (h === 24) return min === 0 && sec === 0; // ISO 8601 end of day
+  return h < 24 && min < 60 && sec < 60;
+}
+
 /**
  * Parses a user supplied date for --from / --to.
  * "2026-12-16", "2026-12-16 10:00", "2026-12-16T10:00:00+05:00", "16/Dec/2026:10:00:00 +0500".
@@ -177,9 +185,13 @@ export function parseUserDate(s) {
   if (typeof s !== 'string' || s.trim() === '') return null;
   const v = s.trim();
   let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
-  if (m) return { ms: Date.UTC(+m[1], +m[2] - 1, +m[3]), absolute: false, dateOnly: true };
+  if (m) {
+    if (!isRealTime(+m[1], +m[2], +m[3])) return null;
+    return { ms: Date.UTC(+m[1], +m[2] - 1, +m[3]), absolute: false, dateOnly: true };
+  }
   m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?(Z|[+-]\d{2}:?\d{2})?$/.exec(v);
   if (m) {
+    if (!isRealTime(+m[1], +m[2], +m[3], +m[4], +m[5], +(m[6] || 0))) return null;
     const wall = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0));
     if (!m[7]) return { ms: wall, absolute: false, dateOnly: false };
     if (m[7] === 'Z') return { ms: wall, absolute: true, dateOnly: false };

@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- `--from` and `--to` now reject dates and times that do not exist, such as `2026-02-31` or `2026-12-16 10:75`, with exit code 2. They were rolled over to another day before (31 February became 3 March), so the report silently covered a different period.
 - Custom nginx formats that log `$uri` and the query string separately: `$query_string` was glued to the path (`/searchq=shoes`, or `/about-` without a query) and `$args` was ignored. Both now give `/search?q=shoes` and `/about`.
 - Apache `%{ms}T`: a request time of `-` is now treated as unknown instead of 0 seconds, so it no longer lowers response-time stats and the upstream time fallback works, as it already did for `%D` and `%T`.
 
