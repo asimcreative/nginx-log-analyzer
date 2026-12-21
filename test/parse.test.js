@@ -81,6 +81,14 @@ test('parseUserDate understands dates, local times and zones', () => {
   assert.equal(parseUserDate('yesterday'), null);
 });
 
+test('parseUserDate rejects dates and times that do not exist', () => {
+  for (const s of ['2026-13-01', '2026-00-10', '2026-02-29', '2026-04-31', '2026-12-16 25:00', '2026-12-16 24:01', '2026-12-16 10:60', '2026-12-16T10:15:75Z']) {
+    assert.equal(parseUserDate(s), null, s);
+  }
+  assert.equal(parseUserDate('2028-02-29').ms, Date.UTC(2028, 1, 29));
+  assert.equal(parseUserDate('2026-12-16 24:00').ms, Date.UTC(2026, 11, 17));
+});
+
 test('a custom format with $uri and $args keeps the query string', () => {
   for (const name of ['$args', '$query_string']) {
     const parse = makeParser(compileFormat(`$remote_addr [$time_local] $request_method $uri ${name} $status`));
