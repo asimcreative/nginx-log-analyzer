@@ -45,7 +45,7 @@ test('reads gzip from stdin with -', () => {
 });
 
 test('usage errors exit 2', () => {
-  for (const args of [['--output', 'xml', FIXTURE], ['--top', '0', FIXTURE], ['--bogus', FIXTURE], ['--status', 'abc', FIXTURE], ['--sections', 'nope', FIXTURE]]) {
+  for (const args of [['--output', 'xml', FIXTURE], ['--top', '0', FIXTURE], ['--bogus', FIXTURE], ['--status', 'abc', FIXTURE], ['--sections', 'nope', FIXTURE], ['--from', '2026-12-20', '--to', '2026-12-10', FIXTURE]]) {
     const r = run(args);
     assert.equal(r.status, 2, args.join(' '));
     assert.match(r.stderr, /nginx-log-analyzer: /);

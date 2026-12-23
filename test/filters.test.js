@@ -52,3 +52,10 @@ test('invalid options throw readable errors', () => {
   assert.throws(() => buildFilter({ from: 'last week' }), /invalid --from/);
   assert.throws(() => buildFilter({ pathRegex: '(' }), /invalid --path-regex/);
 });
+
+test('--from later than --to is rejected instead of matching nothing', () => {
+  assert.throws(() => buildFilter({ from: '2026-12-20', to: '2026-12-10' }), /invalid range/);
+  assert.throws(() => buildFilter({ from: '2026-12-16 11:00', to: '2026-12-16 10:00' }), /invalid range/);
+  assert.doesNotThrow(() => buildFilter({ from: '2026-12-16', to: '2026-12-16' }));
+  assert.doesNotThrow(() => buildFilter({ from: '2026-12-16 10:00', to: '2026-12-16 10:00' }));
+});

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Fixed
+
+- `--from` later than `--to` now exits with code 2 and a clear message. It used to produce an empty report with no hint why.
+
 ## [1.0.2] - 2026-12-21
 
 ### Fixed
