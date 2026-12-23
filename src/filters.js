@@ -46,14 +46,22 @@ function timeValue(e, absolute) {
 export function buildFilter(opts = {}) {
   const preds = [];
 
+  const fromDate = opts.from ? parseUserDate(opts.from) : null;
+  const toDate = opts.to ? parseUserDate(opts.to) : null;
+  if (opts.from && !fromDate) throw new Error(`invalid --from date: ${JSON.stringify(opts.from)}`);
+  if (opts.to && !toDate) throw new Error(`invalid --to date: ${JSON.stringify(opts.to)}`);
+  // Only comparable when both are zone-less or both carry a zone.
+  if (fromDate && toDate && fromDate.absolute === toDate.absolute) {
+    const end = toDate.dateOnly ? toDate.ms + DAY - 1 : toDate.ms;
+    if (fromDate.ms > end) throw new Error(`invalid range: --from ${JSON.stringify(opts.from)} is later than --to ${JSON.stringify(opts.to)}`);
+  }
+
   if (opts.from) {
-    const d = parseUserDate(opts.from);
-    if (!d) throw new Error(`invalid --from date: ${JSON.stringify(opts.from)}`);
+    const d = fromDate;
     preds.push((e) => e.ts !== null && timeValue(e, d.absolute) >= d.ms);
   }
   if (opts.to) {
-    const d = parseUserDate(opts.to);
-    if (!d) throw new Error(`invalid --to date: ${JSON.stringify(opts.to)}`);
+    const d = toDate;
     // A bare date means "up to the end of that day".
     if (d.dateOnly) preds.push((e) => e.ts !== null && e.wall < d.ms + DAY);
     else preds.push((e) => e.ts !== null && timeValue(e, d.absolute) <= d.ms);
