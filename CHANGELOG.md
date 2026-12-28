@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Byte totals just under the next unit, such as 1,048,575 bytes, showed as `1024.0 KB`. They now show as `1.00 MB`.
 - `--from` later than `--to` now exits with code 2 and a clear message. It used to produce an empty report with no hint why.
 
 ## [1.0.2] - 2026-12-21
