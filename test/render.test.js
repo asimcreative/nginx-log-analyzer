@@ -12,6 +12,8 @@ test('formatters', () => {
   assert.equal(formatBytes(512), '512 B');
   assert.equal(formatBytes(1536), '1.50 KB');
   assert.equal(formatBytes(1048576 * 20), '20.0 MB');
+  assert.equal(formatBytes(1048576 - 1), '1.00 MB');
+  assert.equal(formatBytes(1048576 - 103), '1023.9 KB');
   assert.equal(formatSeconds(0.0421), '42 ms');
   assert.equal(formatSeconds(8.5), '8.50 s');
   assert.equal(formatTime({ wall: Date.UTC(2026, 11, 16, 9, 5, 1), tz: '+0500' }), '2026-12-16 09:05:01 +0500');
