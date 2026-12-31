@@ -11,6 +11,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [1.0.2] - 2026-12-21
 
+Published to npm as `@asimcreative/nginx-log-analyzer`.
+
 ### Fixed
 
 - `--from` and `--to` now reject dates and times that do not exist, such as `2026-02-31` or `2026-12-16 10:75`, with exit code 2. They were rolled over to another day before (31 February became 3 March), so the report silently covered a different period.
