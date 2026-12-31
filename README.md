@@ -3,10 +3,10 @@
 nginx Log Analyzer is a free, open-source command-line tool for developers and server admins that turns nginx and Apache access logs (plain or `.gz`) into a readable report of top URLs, status codes, IPs, bots, slow requests and suspicious traffic, as text, Markdown or JSON. Built by [Muhammad Asim Saleem](https://www.asimsaleem.dev).
 
 ```bash
-git clone https://github.com/asimcreative/nginx-log-analyzer.git && cd nginx-log-analyzer && npm install -g .
+npx @asimcreative/nginx-log-analyzer /var/log/nginx/access.log
 ```
 
-[![CI](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![nginx | Apache](https://img.shields.io/badge/nginx%20%7C%20Apache-combined%20%26%20custom-009639?logo=nginx&logoColor=white)
+[![CI](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml/badge.svg)](https://github.com/asimcreative/nginx-log-analyzer/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@asimcreative/nginx-log-analyzer.svg)](https://www.npmjs.com/package/@asimcreative/nginx-log-analyzer) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Node 20+](https://img.shields.io/badge/node-%3E%3D20-339933?logo=node.js&logoColor=white) ![Zero dependencies](https://img.shields.io/badge/dependencies-0-brightgreen) ![nginx | Apache](https://img.shields.io/badge/nginx%20%7C%20Apache-combined%20%26%20custom-009639?logo=nginx&logoColor=white)
 
 ## Features
 
@@ -43,7 +43,14 @@ Requires Node.js 20 or newer. No `npm install` of anything else.
 ## Install
 
 ```bash
-# Run from a clone, nothing else to install
+# Run it once without installing
+npx @asimcreative/nginx-log-analyzer access.log
+
+# Or install the command globally
+npm install -g @asimcreative/nginx-log-analyzer
+nginx-log-analyzer access.log
+
+# Or run from a clone, nothing else to install
 git clone https://github.com/asimcreative/nginx-log-analyzer.git
 cd nginx-log-analyzer
 node bin/nginx-log-analyzer.js --help
